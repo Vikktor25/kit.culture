@@ -84,7 +84,7 @@ export default function LoginPage() {
           <div className="space-y-2">
             <div className="flex justify-between items-center ml-1">
               <label className="text-sm font-medium text-brand-dark block">Password</label>
-              {/* Future feature: <Link href="/forgot-password" className="text-xs font-semibold text-brand-accent hover:underline">Forgot password?</Link> */}
+              <Link href="/forgot-password" className="text-xs font-semibold text-brand-accent hover:underline">Forgot password?</Link>
             </div>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">

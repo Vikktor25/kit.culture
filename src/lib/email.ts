@@ -33,7 +33,7 @@ export async function sendResetEmail(email: string, resetToken: string) {
   const resetLink = `${appUrl}/reset-password?token=${resetToken}`;
 
   const info = await transporter.sendMail({
-    from: '"Kit Culture" <noreply@kit-culture.com>',
+    from: '"Kit Culture" <vgiurescu25@gmail.com>',
     to: email,
     subject: "Reset your password",
     text: `You requested a password reset. Please click on the following link or paste it in your browser: ${resetLink}`,
