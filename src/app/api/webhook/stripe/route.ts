@@ -4,7 +4,7 @@ import Stripe from "stripe";
 import { PrismaClient } from "@prisma/client";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-  apiVersion: "2024-04-10",
+  apiVersion: "2026-03-25.dahlia" as any,
 });
 
 const prisma = new PrismaClient();
