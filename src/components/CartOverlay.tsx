@@ -1,14 +1,41 @@
 "use client";
 
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Trash2, Plus, Minus } from "lucide-react";
+import { X, Trash2, Plus, Minus, ChevronUp, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { useClickSound } from "@/hooks/useClickSound";
 
 export default function CartOverlay() {
-    const { isCartOpen, toggleCart, cartItems, cartTotal, removeFromCart, updateQuantity } = useCart();
+    const { isCartOpen, toggleCart, cartItems, cartTotal, removeFromCart, updateQuantity, currency, setCurrency } = useCart();
     const playClickSound = useClickSound();
+    
+    const [isCurrencyDrawerOpen, setIsCurrencyDrawerOpen] = useState(false);
+    const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
+
+    const handleCheckout = async () => {
+        try {
+            setIsCheckoutLoading(true);
+            const response = await fetch("/api/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ cartItems, currency }),
+            });
+            const data = await response.json();
+            if (data.url) {
+                window.location.href = data.url;
+            } else {
+                alert("Could not start checkout. Please check the server logs or API keys.");
+                console.error("No checkout url returned", data);
+            }
+        } catch (err) {
+            alert("Checkout failed. Are your Stripe API keys configured in .env?");
+            console.error("Checkout failed:", err);
+        } finally {
+            setIsCheckoutLoading(false);
+        }
+    };
 
     return (
         <AnimatePresence>
@@ -117,16 +144,56 @@ export default function CartOverlay() {
 
                     {/* Footer Checkout */}
                     {cartItems.length > 0 && (
-                        <div className="p-8 border-t border-gray-100 bg-[#FAFAFA] mt-auto">
-                            <div className="flex items-center justify-between mb-6 text-sm">
-                                <span className="uppercase tracking-widest text-gray-500">Subtotal</span>
-                                <span className="font-semibold text-base">{cartTotal} RON</span>
+                        <div className="p-8 border-t border-gray-100 bg-[#FAFAFA] mt-auto relative">
+                            <div className="flex flex-col gap-4 mb-6">
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="uppercase tracking-widest text-gray-500">Currency</span>
+                                    <div className="relative">
+                                        <button 
+                                            onClick={() => { playClickSound(); setIsCurrencyDrawerOpen(!isCurrencyDrawerOpen); }}
+                                            className="flex items-center gap-2 font-medium bg-white px-3 py-1.5 border border-gray-200 rounded-sm hover:border-gray-300 transition-colors"
+                                        >
+                                            {currency}
+                                            <ChevronUp className={`w-4 h-4 transition-transform duration-300 ${isCurrencyDrawerOpen ? 'rotate-180' : ''}`} />
+                                        </button>
+                                        <AnimatePresence>
+                                            {isCurrencyDrawerOpen && (
+                                                <motion.div 
+                                                    initial={{ opacity: 0, y: 10 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: 10 }}
+                                                    className="absolute bottom-full right-0 mb-2 w-32 bg-white border border-gray-100 shadow-xl z-50 flex flex-col overflow-hidden rounded-sm"
+                                                >
+                                                    {(["RON", "EUR", "USD"] as const).map((c) => (
+                                                        <button
+                                                            key={c}
+                                                            onClick={() => { 
+                                                                playClickSound(); 
+                                                                setCurrency(c); 
+                                                                setIsCurrencyDrawerOpen(false); 
+                                                            }}
+                                                            className={`px-4 py-3 text-sm text-center font-medium transition-colors ${currency === c ? 'bg-black text-white' : 'hover:bg-gray-50'}`}
+                                                        >
+                                                            {c}
+                                                        </button>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="uppercase tracking-widest text-gray-500">Subtotal</span>
+                                    <span className="font-semibold text-base">{cartTotal} {currency}</span>
+                                </div>
                             </div>
                             <button
-                                onClick={playClickSound}
-                                className="w-full bg-black text-white py-4 text-xs font-medium tracking-[0.2em] uppercase hover:bg-gray-800 transition-colors transform hover:-translate-y-1 duration-300"
+                                onClick={() => { playClickSound(); handleCheckout(); }}
+                                disabled={isCheckoutLoading}
+                                className="w-full bg-black text-white py-4 text-xs font-medium tracking-[0.2em] uppercase hover:bg-gray-800 transition-colors transform hover:-translate-y-1 duration-300 flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
                             >
-                                Proceed to Checkout
+                                {isCheckoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                                {isCheckoutLoading ? "Processing..." : "Proceed to Checkout"}
                             </button>
                             <p className="text-center text-[10px] text-gray-400 mt-4 uppercase tracking-wider">
                                 Shipping & taxes calculated at checkout

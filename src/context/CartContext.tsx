@@ -11,6 +11,14 @@ export type CartItem = {
     size?: string;
 };
 
+export type Currency = "RON" | "EUR" | "USD";
+
+export const EXCHANGE_RATES: Record<Currency, number> = {
+    RON: 1,
+    EUR: 5.0,
+    USD: 4.6,
+};
+
 interface CartContextType {
     cartItems: CartItem[];
     addToCart: (item: CartItem) => void;
@@ -20,6 +28,8 @@ interface CartContextType {
     toggleCart: () => void;
     cartTotal: number;
     cartCount: number;
+    currency: Currency;
+    setCurrency: (currency: Currency) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -28,6 +38,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [currency, setCurrency] = useState<Currency>("RON");
 
     // Load from local storage on mount
     useEffect(() => {
@@ -39,6 +50,12 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
                 console.error("Failed to parse cart from local storage", error);
             }
         }
+        
+        const storedCurrency = localStorage.getItem("kit_culture_currency");
+        if (storedCurrency) {
+            setCurrency(storedCurrency as Currency);
+        }
+        
         setIsLoaded(true);
     }, []);
 
@@ -46,8 +63,9 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     useEffect(() => {
         if (isLoaded) {
             localStorage.setItem("kit_culture_cart", JSON.stringify(cartItems));
+            localStorage.setItem("kit_culture_currency", currency);
         }
-    }, [cartItems, isLoaded]);
+    }, [cartItems, currency, isLoaded]);
 
     const addToCart = (item: CartItem) => {
         setCartItems((prev) => {
@@ -89,10 +107,12 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
         return match ? parseInt(match[0], 10) : 0;
     };
 
-    const cartTotal = cartItems.reduce(
+    const cartTotalRON = cartItems.reduce(
         (total, item) => total + parsePrice(item.price) * item.quantity,
         0
     );
+
+    const cartTotal = Math.round(cartTotalRON / EXCHANGE_RATES[currency]);
 
     const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
@@ -107,6 +127,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
                 toggleCart,
                 cartTotal,
                 cartCount,
+                currency,
+                setCurrency,
             }}
         >
             {children}

@@ -43,6 +43,7 @@ const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
 
     useEffect(() => {
@@ -60,6 +61,7 @@ const Navbar = () => {
             router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
             setIsSearchOpen(false);
             setIsMenuOpen(false);
+            setIsProfileMenuOpen(false);
             setSearchQuery("");
         }
     };
@@ -118,11 +120,36 @@ const Navbar = () => {
                             </span>
                         )}
                     </motion.button>
-                    <motion.div whileTap={{ scale: 0.9 }}>
-                        <Link href="/account" onClick={playClickSound} className="hover:opacity-50 transition-opacity block">
+                    <div className="relative">
+                        <motion.button 
+                            whileTap={{ scale: 0.9 }} 
+                            onClick={() => { playClickSound(); setIsProfileMenuOpen(!isProfileMenuOpen); }} 
+                            className="hover:opacity-50 transition-opacity block"
+                        >
                             <User className="w-5 h-5" />
-                        </Link>
-                    </motion.div>
+                        </motion.button>
+                        
+                        <AnimatePresence>
+                            {isProfileMenuOpen && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: 10 }}
+                                    className="absolute right-0 top-full mt-4 w-48 bg-white shadow-xl border border-gray-100 rounded-lg overflow-hidden z-[70] flex flex-col py-1"
+                                >
+                                    <Link href="/login" onClick={() => { playClickSound(); setIsProfileMenuOpen(false); }} className="px-4 py-3 text-sm text-brand-dark hover:bg-gray-50 font-medium transition-colors border-b border-gray-50 flex items-center justify-between">
+                                        Login
+                                    </Link>
+                                    <Link href="/register" onClick={() => { playClickSound(); setIsProfileMenuOpen(false); }} className="px-4 py-3 text-sm text-brand-dark hover:bg-gray-50 font-medium transition-colors border-b border-gray-50 flex items-center justify-between">
+                                        Register
+                                    </Link>
+                                    <Link href="/profile" onClick={() => { playClickSound(); setIsProfileMenuOpen(false); }} className="px-4 py-3 text-sm text-gray-500 hover:text-black hover:bg-gray-50 transition-colors flex items-center justify-between">
+                                        My Profile
+                                    </Link>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
                 </div>
             </div>
 

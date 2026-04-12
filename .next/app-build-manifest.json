@@ -21,15 +21,15 @@
       "static/chunks/main-app.js",
       "static/chunks/app/sale/page.js"
     ],
-    "/catalog/page": [
+    "/login/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/catalog/page.js"
+      "static/chunks/app/login/page.js"
     ],
-    "/club/page": [
+    "/register/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/club/page.js"
+      "static/chunks/app/register/page.js"
     ]
   }
 }

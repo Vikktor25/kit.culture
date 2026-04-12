@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(uuid())
+  name            String
+  email           String    @unique
+  hashedPassword  String
+  shippingAddress String?
+  resetToken      String?
+  resetTokenExpiry DateTime?
+  createdAt       DateTime  @default(now())
+
+  orders          Order[]
+}
+
+model Order {
+  id              String   @id @default(uuid())
+  userId          String?
+  items           String   // JSON string of cart items
+  totalAmount     Int      // In smallest currency unit (bani/cents)
+  currency        String   @default("ron")
+  paymentStatus   String   @default("pending") // pending, paid, failed
+  stripeSessionId String?  @unique
+  stripePaymentId String?  @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User?    @relation(fields: [userId], references: [id])
+}
